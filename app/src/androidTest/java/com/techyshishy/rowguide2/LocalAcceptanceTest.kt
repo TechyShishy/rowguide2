@@ -201,6 +201,9 @@ class LocalAcceptanceTest {
         waitForTag("project:Awake")
         assertTrue("back on the list", !keptOn())
         assertControlsLabelled()
+        tap("settings")
+        waitForTag("jump-value")
+        assertControlsLabelled()
     }
 
     private fun android.view.View.hasKeepScreenOn(): Boolean =

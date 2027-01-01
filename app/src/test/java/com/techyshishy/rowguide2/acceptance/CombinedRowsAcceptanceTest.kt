@@ -30,12 +30,20 @@ class CombinedRowsAcceptanceTest {
         assertEquals(beads(expected.steps), beads(combined.rows[0].steps))
 
         val separate = PatternView(listOf(first, second), combine = false)
-        for (rowIndex in 0..1) {
-            separate.rows[rowIndex].steps.indices.forEach { stepIndex ->
-                val here = Position(rowIndex, stepIndex)
-                val there = PatternView.convert(here, separate, combined)
-                val back = PatternView.convert(there, combined, separate)
-                assertEquals("row of $here", here.row, back.row)
+        assertEquals(listOf(beads(first.steps), beads(second.steps)), separate.rows.map { beads(it.steps) })
+        // Toggling selects the combined step holding the current step's first bead: bead k of the
+        // strand is bead k/2 of row 2 when even, bead (k-1)/2 of reversed row 1 when odd.
+        val combinedStarts = expected.steps.runningFold(0) { total, step -> total + step.count }
+        for ((rowIndex, stored) in listOf(first, second).withIndex()) {
+            var bead = 0
+            stored.steps.forEachIndexed { stepIndex, step ->
+                val strand = if (rowIndex == 1) 2 * bead else 2 * (first.beads - 1 - bead) + 1
+                val holding = combinedStarts.indexOfLast { it <= strand }
+                assertEquals(
+                    Position(0, holding),
+                    PatternView.convert(Position(rowIndex, stepIndex), separate, combined),
+                )
+                bead += step.count
             }
         }
     }

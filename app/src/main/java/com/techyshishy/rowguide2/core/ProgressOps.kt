@@ -69,5 +69,18 @@ fun colorStats(view: PatternView): List<ColorStat> {
     return stats.values.sortedBy { it.key }
 }
 
+/** Each color's beads in [view] through the current step, or all of them once complete. */
+fun usedBeads(view: PatternView, cursor: Cursor): Map<String, Int> {
+    val used = mutableMapOf<String, Int>()
+    for (row in view.rows) {
+        row.steps.forEachIndexed { index, step ->
+            val reached = cursor.complete || row.index < cursor.position.row ||
+                (row.index == cursor.position.row && index <= cursor.position.step)
+            if (reached) used.merge(step.key, step.count, Int::plus)
+        }
+    }
+    return used
+}
+
 fun isValidName(name: String): Boolean =
     name.isNotBlank() && name.length <= 255 && name.none { it.isISOControl() }

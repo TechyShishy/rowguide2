@@ -114,7 +114,8 @@ Drawn from the run-length encoded rows, as Bead Manager's `GenerateProjectPrevie
 
 ## 7. Colors and bead needs
 
-- Color table per project: key, first and last appearance (row and step), bead count, Delica code, swatch; sortable. **[keep]**
+- Color table per project: key, first and last appearance (row and step), beads used of the color's total, Delica code, swatch; sortable, the used column by total. **[keep]**
+- Beads used: those through the saved position, the current step included, in whichever view shows; the total once the pattern is complete. Marks do not count. **[new]**
 - Local projects: assign a code by picking from the catalog, not free text; clear all codes, with confirmation. **[fix]**
 - Bead detail: code, swatch, color group, glass group, finishes, dyed, galvanized, plating; some entries have no finish. **[keep]**
 - Signed in with Bead Manager inventory: have / need / short per code. Need sums counts across keys sharing a code, divided by beads per gram (Bead Manager uses an approximate 208), labelled an estimate. Hex-only colors are listed as unmatched. **[new]**

@@ -48,6 +48,11 @@ class ProgressOpsTest {
     }
 
     @Test
+    fun anUnstartedPatternImportsAtTheStartOfTheStrand() {
+        assertEquals(Position(0, 0), importedState(rows, Position(0, 0), Marks()).position)
+    }
+
+    @Test
     fun rowsThatCannotCombineImportUnchanged() {
         val uneven = listOf(Fixtures.row(1, "2A"), Fixtures.row(2, "5B"))
         assertEquals(Position(1, 0), importedState(uneven, Position(1, 0), Marks()).position)

@@ -4,7 +4,7 @@
 
 Rowguide is developed and operated by Kaylee Hirsch, an individual developer in Oregon, United States.
 
-**Privacy contact:** CONTACT-ADDRESS
+**Privacy contact:** rowguide@techyshishy.com
 
 ## Using Rowguide without signing in
 

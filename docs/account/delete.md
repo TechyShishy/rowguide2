@@ -11,7 +11,7 @@ A Rowguide account is the same account as your Bead Manager account. Deleting it
 
 ## Without the app
 
-Send a request to CONTACT-ADDRESS from the email address of the Google account you signed in with. We will confirm when the deletion is complete, within 30 days.
+Send a request to [rowguide@techyshishy.com](mailto:rowguide@techyshishy.com) from the email address of the Google account you signed in with. We will confirm when the deletion is complete, within 30 days.
 
 ## What is deleted
 

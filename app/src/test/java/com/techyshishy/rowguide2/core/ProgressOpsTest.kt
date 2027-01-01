@@ -53,6 +53,13 @@ class ProgressOpsTest {
     }
 
     @Test
+    fun switchingViewsBeforeStartingStaysAtTheStart() {
+        val apart = toggleCombine(rows, ProgressState())
+        assertEquals(Position(0, 0), apart.position)
+        assertEquals(Position(0, 0), toggleCombine(rows, apart).position)
+    }
+
+    @Test
     fun rowsThatCannotCombineImportUnchanged() {
         val uneven = listOf(Fixtures.row(1, "2A"), Fixtures.row(2, "5B"))
         assertEquals(Position(1, 0), importedState(uneven, Position(1, 0), Marks()).position)

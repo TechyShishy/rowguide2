@@ -87,5 +87,28 @@ fun isValidName(name: String): Boolean =
 
 enum class BeadState { DONE, CURRENT, AHEAD }
 
-fun beadStates(rows: List<Row>, state: ProgressState): List<List<BeadState>> =
-    rows.map { row -> List(row.beads) { BeadState.AHEAD } }
+/**
+ * Where each bead stands against the saved position, by stored row and place in that row's working
+ * order. Beads before the current step are done; once complete, all are.
+ */
+fun beadStates(rows: List<Row>, state: ProgressState): List<List<BeadState>> {
+    val view = PatternView(rows, state.combine)
+    val current = view.clamp(state.position)
+    val states = rows.map { MutableList(it.beads) { BeadState.DONE } }
+    if (state.complete) return states
+    for (row in view.rows) {
+        val addresses = view.addresses(row.index).iterator()
+        row.steps.forEachIndexed { index, step ->
+            val here = when {
+                row.index < current.row || (row.index == current.row && index < current.step) -> BeadState.DONE
+                row.index == current.row && index == current.step -> BeadState.CURRENT
+                else -> BeadState.AHEAD
+            }
+            repeat(step.count) {
+                val address = addresses.next()
+                states[address.row][address.bead] = here
+            }
+        }
+    }
+    return states
+}

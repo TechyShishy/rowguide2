@@ -1,5 +1,6 @@
 package com.techyshishy.rowguide2
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.toSize
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.techyshishy.rowguide2.fixtures.Fixtures
@@ -66,9 +68,12 @@ class DetailsProgressTest {
         compose.onNodeWithTag(tag).performClick()
     }
 
-    private fun bounds(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+    /** Where a picture is laid out, whether or not it is scrolled into view. */
+    private fun bounds(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().let {
+        Rect(it.positionInRoot, it.size.toSize())
+    }
 
-    /** The colors on screen in a picture, most saturated spread first. */
+    /** How many pixels of a picture on screen are strongly colored. */
     private fun chromaticPixels(tag: String): Int {
         val bitmap = compose.onNodeWithTag(tag).captureToImage().asAndroidBitmap()
         val pixels = IntArray(bitmap.width * bitmap.height)

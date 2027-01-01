@@ -75,6 +75,10 @@ class PatternView(val source: List<Row>, combine: Boolean) {
         return Position(row.index, position.step.coerceIn(0, row.steps.lastIndex))
     }
 
+    /** The beads of the row shown for position row index [index], in the order they are strung. */
+    fun addresses(index: Int): List<BeadAddress> =
+        if (combined && index == 0) strand else List(source[index].beads) { BeadAddress(index, it) }
+
     /** The first bead of the step at [position]. */
     fun beadAt(position: Position): BeadAddress {
         val at = clamp(position)

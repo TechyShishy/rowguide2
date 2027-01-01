@@ -53,9 +53,9 @@ class ProgressPictureTest {
     private val colors = mapOf("R" to red, "W" to white, "K" to black)
     private val scale = 4
 
-    /** The middle of the bead at [column] of visual row [line], inside the outline margin. */
-    private fun PixelImage.bead(column: Int, line: Int, odd: Boolean = false) =
-        get(scale + column * 3 * scale + 6, scale + line * 4 * scale + (if (odd) 2 * scale else 0) + 8)
+    /** The middle of the bead at [column] of the first visual row, past [margin] blank pixels. */
+    private fun PixelImage.bead(column: Int, margin: Int = 0) =
+        get(margin + column * 3 * scale + 6, margin + 8)
 
     private fun chroma(argb: Int): Int {
         val channels = listOf(argb shr 16 and 255, argb shr 8 and 255, argb and 255)
@@ -69,12 +69,12 @@ class ProgressPictureTest {
         val rows = listOf(row(1, "R W K R W K"))
         val states = listOf(listOf(DONE, DONE, DONE, AHEAD, AHEAD, AHEAD))
         val image = renderProgress(rows, states, colors::get, scale)
-        assertEquals(red, image.bead(0, 0))
-        assertEquals(white, image.bead(2, 0))
-        assertEquals(black, image.bead(4, 0))
-        assertTrue(chroma(image.bead(6, 0)) < chroma(red) / 4)
-        assertTrue(light(white) - light(image.bead(8, 0)) >= 30)
-        assertTrue(light(image.bead(10, 0)) - light(black) >= 60)
+        assertEquals(red, image.bead(0))
+        assertEquals(white, image.bead(2))
+        assertEquals(black, image.bead(4))
+        assertTrue(chroma(image.bead(6)) < chroma(red) / 4)
+        assertTrue(light(white) - light(image.bead(8)) >= 30)
+        assertTrue(light(image.bead(10)) - light(black) >= 60)
     }
 
     @Test
@@ -85,27 +85,25 @@ class ProgressPictureTest {
         // The second bead of row 1 is drawn two columns along.
         val left = scale + 2 * 3 * scale
         val middle = scale + 8
-        assertEquals(black, image.bead(2, 0))
+        assertEquals(black, image.bead(2, margin = scale))
         assertEquals(white, image[left - 1, middle])
         assertEquals(black, image[left - scale, middle])
         assertEquals(white, image[left + 3 * scale, middle])
         assertEquals(black, image[left + 3 * scale + scale - 1, middle])
     }
 
-    /** Apart from the margin that leaves the outline room, a finished piece draws as the picture does. */
+    /** A finished piece has no current step, so it draws exactly as the finished picture does. */
     @Test
     fun aCompletedPatternMatchesTheFinishedPicture() {
         val argb = { key: String -> if (key == "H") null else 0xFF000000.toInt() or key.first().code * 0x030507 }
         val state = ProgressState(complete = true)
         val finished = renderPreview(sampleRows, argb)
         val image = renderProgress(sampleRows, beadStates(sampleRows, state), argb, scale)
-        assertEquals(finished.width * scale + 2 * scale, image.width)
-        assertEquals(finished.height * scale + 2 * scale, image.height)
+        assertEquals(finished.width * scale, image.width)
+        assertEquals(finished.height * scale, image.height)
         for (y in 0 until image.height) {
             for (x in 0 until image.width) {
-                val inside = x in scale until image.width - scale && y in scale until image.height - scale
-                val expected = if (inside) finished[(x - scale) / scale, (y - scale) / scale] else 0
-                assertEquals("$x,$y", expected, image[x, y])
+                assertEquals("$x,$y", finished[x / scale, y / scale], image[x, y])
             }
         }
     }

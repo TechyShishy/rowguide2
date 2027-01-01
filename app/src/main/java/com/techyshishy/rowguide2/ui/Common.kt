@@ -37,7 +37,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.techyshishy.rowguide2.core.BeadState
+import com.techyshishy.rowguide2.core.PixelImage
 import com.techyshishy.rowguide2.core.renderPreview
+import com.techyshishy.rowguide2.core.renderProgress
 import com.techyshishy.rowguide2.model.Pattern
 
 @Composable
@@ -102,25 +105,35 @@ fun SwitchRow(label: String, checked: Boolean, enabled: Boolean = true, onChange
 
 const val PICTURE_DESCRIPTION = "Picture of the pattern"
 
+const val PROGRESS_DESCRIPTION = "Progress picture of the pattern"
+
 /** The pattern drawn from its rows, one pixel block per bead. */
 @Composable
 fun rememberPatternBitmap(pattern: Pattern, catalog: Catalog): ImageBitmap =
-    remember(pattern) {
-        val image = renderPreview(pattern.rows) { catalog.argb(it, pattern.colors) }
-        android.graphics.Bitmap.createBitmap(
-            image.pixels,
-            image.width,
-            image.height,
-            android.graphics.Bitmap.Config.ARGB_8888,
-        ).asImageBitmap()
+    remember(pattern) { renderPreview(pattern.rows) { catalog.argb(it, pattern.colors) }.toBitmap() }
+
+/** The pattern with the beads of [states] still ahead washed out and the current step outlined. */
+@Composable
+fun rememberProgressBitmap(pattern: Pattern, catalog: Catalog, states: List<List<BeadState>>): ImageBitmap =
+    remember(pattern, states) {
+        renderProgress(pattern.rows, states, { catalog.argb(it, pattern.colors) }).toBitmap()
     }
 
+private fun PixelImage.toBitmap(): ImageBitmap =
+    android.graphics.Bitmap.createBitmap(pixels, width, height, android.graphics.Bitmap.Config.ARGB_8888)
+        .asImageBitmap()
+
 @Composable
-fun PatternPicture(picture: ImageBitmap, modifier: Modifier = Modifier) {
+fun PatternPicture(
+    picture: ImageBitmap,
+    modifier: Modifier = Modifier,
+    description: String = PICTURE_DESCRIPTION,
+    tag: String = "picture",
+) {
     Image(
         picture,
-        PICTURE_DESCRIPTION,
-        modifier.testTag("picture"),
+        description,
+        modifier.testTag(tag),
         contentScale = ContentScale.Fit,
         filterQuality = FilterQuality.None,
     )

@@ -40,19 +40,44 @@ def steps(row_index):
     return [found[i] for i in sorted(found)]
 
 
+# A control's description and state are reported on a node sharing its bounds, not on the
+# node that carries its id.
+def twins(nodes, tagged):
+    return [n for n in nodes if n.get("bounds") == tagged.get("bounds")]
+
+
+def description(tag):
+    tagged = e.find(tag=tag)
+    return "".join(n.get("content-desc") for n in twins(e.nodes(), tagged))
+
+
 def header(row_index):
-    return e.find(tag=f"row:{row_index}").get("content-desc")
+    return description(f"row:{row_index}")
+
+
+def selected_steps():
+    # Android reports a selected step as "checked".
+    return [
+        n.get("resource-id") for n in e.nodes()
+        if n.get("resource-id").startswith("step:") and n.get("checked") == "true"
+    ]
 
 
 def current():
-    for node in e.nodes():
-        if node.get("resource-id").startswith("step:") and node.get("selected") == "true":
-            return node.get("resource-id")
-    return None
+    found = selected_steps()
+    return found[0] if found else None
 
 
 def progress():
     return e.find(tag="progress").get("text")
+
+
+def press(label):
+    """Taps the control whose text is exactly [label]; dialog titles contain button words."""
+    node = next(n for n in e.nodes() if n.get("text") == label)
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
+    e.shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+    time.sleep(0.8)
 
 
 def options(*labels):
@@ -171,7 +196,7 @@ def main():
         e.tap(tag="forward-n")
     e.tap(tag="next-step")
     e.shot("11-complete")
-    highlighted = sum(n.get("selected") == "true" for n in e.nodes() if n.get("resource-id").startswith("step:"))
+    highlighted = len(selected_steps())
     e.check(7, e.present(tag="complete") and "100%" in progress() and highlighted == 1,
             f"past the final step: complete, {progress()}, {highlighted} step highlighted")
 
@@ -180,23 +205,31 @@ def main():
     e.tap(tag="mark-mode")
     target = "step:4:0"
     e.tap(tag=target)
-    rose = e.find(tag=target).get("content-desc")
+    rose = description(target)
     e.tap(tag="mark-mode")
     e.tap(tag=target)
-    amber = e.find(tag=target).get("content-desc")
+    amber = description(target)
     e.tap(tag=target)
-    none = e.find(tag=target).get("content-desc")
+    none = description(target)
     e.tap(tag=target)
     e.check(10, "marked rose" in rose and "marked amber" in amber and "marked" not in none and current() == before,
             "tapping marks, recolors and unmarks without moving")
-    for tag in ("prev-row", "next-step", "forward-n", "back-n", "prev-step", "next-row"):
+    # Ends on row 5 again, so the marked step is on screen.
+    for tag in ("prev-row", "next-step", "forward-n", "back-n", "prev-step", "next-row", "next-row"):
         e.tap(tag=tag)
-    marked = [n.get("resource-id") for n in e.nodes() if "marked" in n.get("content-desc", "")]
-    e.check(10, marked in ([target], []), f"navigation in mark mode added no marks: {marked}")
+    nodes = e.nodes()
+    marked = [
+        n.get("resource-id") for n in nodes
+        if n.get("resource-id").startswith(("step:", "row:"))
+        and any("marked" in t.get("content-desc") for t in twins(nodes, n))
+    ]
+    e.check(10, marked == [target], f"navigation in mark mode added no marks: {marked}")
     e.tap(tag="menu")
     e.tap(text="Clear all marks")
-    e.tap(text="Clear")
-    e.check(10, not e.present(desc="marked"), "clear all removes them")
+    press("Clear")
+    e.find(tag="next-step")
+    left = description(target)
+    e.check(10, "marked" not in left, f"clear all removes them: {left}")
     e.tap(tag="back")
 
     add("Uneven", [row(1, "4A"), row(2, "6B"), row(3, "4A")], {})

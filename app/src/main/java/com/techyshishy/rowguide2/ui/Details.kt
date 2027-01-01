@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -48,7 +48,7 @@ fun DetailsScreen(model: AppViewModel, projectId: String) {
                     },
                 )
             }
-            PatternPicture(shown.pattern, model.catalog, Modifier.fillMaxWidth().heightIn(max = 420.dp).padding(vertical = 16.dp))
+            PatternPicture(shown.pattern, model.catalog, Modifier.fillMaxWidth().height(420.dp).padding(vertical = 16.dp))
             Row {
                 Button({ model.openProject(shown.id) }, Modifier.padding(end = 12.dp)) { Text("Follow") }
                 OutlinedButton({ model.open(Screen(ScreenKind.COLORS, shown.id)) }) { Text("Colors and beads") }

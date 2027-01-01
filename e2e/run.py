@@ -246,17 +246,16 @@ def main():
           f"after force-stop the same project reopens at {after}, with the mark and L/R")
     shot("04-after-relaunch")
 
+    # Out of the way, so the export gets its exact name.
+    shell("rm /sdcard/Download/Chevron.rgp")
     tap(tag="menu")
     tap(text="Export to Downloads")
     find(text="Saved Chevron.rgp")
     tap(text="OK")
-    listing = shell("ls /sdcard/Download/")
-    exported = sorted(name for name in listing.splitlines() if name.startswith("Chevron"))
-    newest = exported[0] if len(exported) == 1 else exported[-1]
-    body = json.loads(gzip.decompress(adb("exec-out", f"cat '/sdcard/Download/{newest}'", binary=True)))
+    body = json.loads(gzip.decompress(adb("exec-out", "cat /sdcard/Download/Chevron.rgp", binary=True)))
     check(6, body["version"] == 2 and "id" not in body and "image" not in body and body["rows"] == pattern()
           and body["markedSteps"] and body["colorMapping"] == COLORS,
-          f"{newest} in Downloads is version 2, no id or image, same rows and colors, position {body['position']}")
+          f"Chevron.rgp in Downloads is version 2, no id or image, same rows and colors, position {body['position']}")
 
     tap(tag="menu")
     tap(text="Details")

@@ -372,7 +372,8 @@ private fun Steps(
             Surface(
                 color = fill,
                 contentColor = ink,
-                shape = RoundedCornerShape(8.dp),
+                // A pill: fully round ends set neighboring steps apart.
+                shape = RoundedCornerShape(percent = 50),
                 border = if (current) BorderStroke(4.dp, scheme.onSurface) else BorderStroke(1.dp, scheme.outline),
                 modifier = Modifier
                     .bringIntoViewRequester(requester)
@@ -390,7 +391,7 @@ private fun Steps(
                     .testTag("step:${row.index}:$index"),
             ) {
                 Row(
-                    Modifier.heightIn(min = 48.dp).padding(horizontal = if (enlarged) 18.dp else 10.dp),
+                    Modifier.heightIn(min = 48.dp).padding(horizontal = if (enlarged) 22.dp else 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -38,8 +39,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -56,6 +58,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -145,7 +148,9 @@ private fun Following(
     val markers = remember(view, settings.firstLastMarkers) {
         if (settings.firstLastMarkers) colorStats(view) else emptyList()
     }
-    val markMode by model.markMode.collectAsStateWithLifecycle()
+    val marking by model.marking.collectAsStateWithLifecycle()
+    val markChoice by model.markChoice.collectAsStateWithLifecycle()
+    val markMode = if (marking) markChoice else 0
     val currentRow = view.rows.indexOfFirst { it.index == cursor.position.row }
     // Rows the beader opened or closed by hand, by row index.
     val opened = remember(view) { mutableStateMapOf<Int, Boolean>() }
@@ -214,7 +219,6 @@ private fun Following(
 
 @Composable
 private fun TopLine(model: AppViewModel, project: Project, view: PatternView, state: ProgressState) {
-    val markMode by model.markMode.collectAsStateWithLifecycle()
     var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         BackButton(model::back)
@@ -224,22 +228,46 @@ private fun TopLine(model: AppViewModel, project: Project, view: PatternView, st
             style = MaterialTheme.typography.titleLarge,
             maxLines = 1,
         )
-        OutlinedButton(
-            onClick = model::cycleMarkMode,
-            modifier = Modifier.testTag("mark-mode"),
-        ) {
-            Icon(Icons.Filled.Brush, null, Modifier.padding(end = 6.dp))
-            Box(Modifier.background(if (markMode == 0) Color.Transparent else markColor(markMode))) {
-                Text(
-                    "Mark: ${markName(markMode)}",
-                    Modifier.padding(horizontal = 4.dp),
-                    color = if (markMode == 0) Color.Unspecified else Color.Black,
-                )
-            }
-        }
+        MarkButton(model)
         Box {
             IconButton({ menu = true }, Modifier.testTag("menu")) { Icon(Icons.Filled.MoreVert, "Project menu") }
             ProjectMenu(model, project, view, state, menu) { menu = false }
+        }
+    }
+}
+
+/** Filled with the mark color: the switch inside turns marking on, a tap elsewhere changes the color. */
+@Composable
+private fun MarkButton(model: AppViewModel) {
+    val marking by model.marking.collectAsStateWithLifecycle()
+    val choice by model.markChoice.collectAsStateWithLifecycle()
+    // Faded while off, where the theme's own ink stays readable in light and dark.
+    val fill = markColor(choice).let { if (marking) it else it.copy(alpha = 0.3f) }
+    val ink = if (marking) Color.Black else MaterialTheme.colorScheme.onSurfaceVariant
+    Surface(color = fill, contentColor = ink, shape = RoundedCornerShape(24.dp)) {
+        Row(
+            Modifier
+                .clickable(enabled = marking, onClickLabel = "Next color", role = Role.Button) {
+                    model.nextMarkColor()
+                }
+                .testTag("mark-mode")
+                .heightIn(min = 48.dp)
+                .padding(start = 16.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Filled.Brush, null, Modifier.padding(end = 6.dp))
+            // Wide enough for any color name, so the button holds still while cycling.
+            Text(
+                "Mark: ${markName(choice)}",
+                Modifier.widthIn(min = 112.dp).padding(end = 12.dp),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Switch(
+                checked = marking,
+                onCheckedChange = model::setMarking,
+                modifier = Modifier.testTag("mark-switch").semantics { contentDescription = "Marking" },
+                colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Color.Black),
+            )
         }
     }
 }

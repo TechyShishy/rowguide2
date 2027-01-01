@@ -202,7 +202,7 @@ def main():
 
     e.tap(tag="prev-step")
     before = current()
-    e.tap(tag="mark-mode")
+    e.tap(tag="mark-switch")
     target = "step:4:0"
     e.tap(tag=target)
     rose = description(target)

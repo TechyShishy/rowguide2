@@ -16,6 +16,9 @@ class PatternView(val source: List<Row>, combine: Boolean) {
     val combined: Boolean get() = TODO()
     val rows: List<ViewRow> get() = TODO()
 
+    /** The nearest position that names a step of this view. */
+    fun clamp(position: Position): Position = TODO()
+
     companion object {
         /** The same bead's position after moving from [from] to [to]. */
         fun convert(position: Position, from: PatternView, to: PatternView): Position = TODO()

@@ -17,6 +17,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,10 +26,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.techyshishy.rowguide2.data.Settings
+
+private const val PRIVACY_URL = "https://techyshishy.github.io/rowguide-v2/privacy"
 
 @Composable
 fun SettingsScreen(model: AppViewModel) {
@@ -121,10 +125,12 @@ private fun Account(model: AppViewModel) {
 
 @Composable
 private fun About() {
+    val links = LocalUriHandler.current
     Text("About", style = MaterialTheme.typography.titleMedium)
     Text(
         "Rowguide is released under the MIT license. Bead color information describes Miyuki Delica " +
             "beads and comes from Miyuki's public directory. Miyuki and Delica are trademarks of " +
             "Miyuki Co., Ltd. Rowguide is not affiliated with or endorsed by Miyuki.",
     )
+    TextButton({ links.openUri(PRIVACY_URL) }) { Text("Privacy policy") }
 }

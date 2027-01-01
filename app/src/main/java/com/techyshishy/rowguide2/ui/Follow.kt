@@ -96,7 +96,11 @@ fun FollowScreen(model: AppViewModel, projectId: String) {
 
     val shown = project
     if (shown === Loading) {
-        Row { BackButton(model::back) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BackButton(model::back)
+            // A shared pattern never read on this device needs a connection the first time.
+            Text("Waiting for the pattern…")
+        }
         return
     }
     if (shown !is Project) {

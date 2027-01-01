@@ -215,7 +215,7 @@ def main():
     pick("chart.pdf")
     check(5, present(text="Bead Manager"), "a PDF picked in the system picker is refused, naming Bead Manager")
     shot("02-pdf-refused")
-    tap(tag="dismiss-message")
+    tap(text="OK")
     check(5, present(text="No projects yet"), "nothing saved and the list stays usable")
 
     pick("Chevron.rgp")
@@ -231,7 +231,7 @@ def main():
         tap(tag="mark-mode")
     tap(tag="menu")
     tap(text="Project options")
-    tap(tag="switch:Show L/R")
+    tap(text="Show L/R")
     tap(text="Close")
     before = (find(tag="progress").get("text"), find(tag="bead-count").get("text"))
     shot("03-following")
@@ -249,7 +249,7 @@ def main():
     tap(tag="menu")
     tap(text="Export to Downloads")
     find(text="Saved Chevron.rgp")
-    tap(tag="dismiss-message")
+    tap(text="OK")
     listing = shell("ls /sdcard/Download/")
     exported = sorted(name for name in listing.splitlines() if name.startswith("Chevron"))
     newest = exported[0] if len(exported) == 1 else exported[-1]

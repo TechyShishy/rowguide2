@@ -13,12 +13,67 @@ data class Counts(
     val percent: Int,
 )
 
+/** Moves through a view. There is always exactly one current step. */
 class Follower(val view: PatternView) {
-    fun next(cursor: Cursor): Cursor = TODO()
-    fun previous(cursor: Cursor): Cursor = TODO()
-    fun forward(cursor: Cursor, steps: Int): Cursor = TODO()
-    fun back(cursor: Cursor, steps: Int): Cursor = TODO()
-    fun nextRow(cursor: Cursor): Cursor = TODO()
-    fun previousRow(cursor: Cursor): Cursor = TODO()
-    fun counts(cursor: Cursor): Counts = TODO()
+    private val rows = view.rows
+
+    private fun rowNumber(cursor: Cursor): Int = rows.indexOfFirst { it.index == cursor.position.row }
+
+    private fun at(rowNumber: Int, step: Int) = Cursor(Position(rows[rowNumber].index, step))
+
+    fun next(cursor: Cursor): Cursor {
+        val row = rowNumber(cursor)
+        val step = cursor.position.step
+        return when {
+            cursor.complete -> cursor
+            step < rows[row].steps.lastIndex -> at(row, step + 1)
+            row < rows.lastIndex -> at(row + 1, 0)
+            else -> cursor.copy(complete = true)
+        }
+    }
+
+    fun previous(cursor: Cursor): Cursor {
+        val row = rowNumber(cursor)
+        val step = cursor.position.step
+        return when {
+            cursor.complete -> cursor.copy(complete = false)
+            step > 0 -> at(row, step - 1)
+            row > 0 -> at(row - 1, rows[row - 1].steps.lastIndex)
+            else -> cursor
+        }
+    }
+
+    fun forward(cursor: Cursor, steps: Int): Cursor {
+        if (cursor.complete) return cursor
+        val row = rowNumber(cursor)
+        return at(row, minOf(cursor.position.step + steps, rows[row].steps.lastIndex))
+    }
+
+    fun back(cursor: Cursor, steps: Int): Cursor =
+        at(rowNumber(cursor), maxOf(cursor.position.step - steps, 0))
+
+    fun nextRow(cursor: Cursor): Cursor {
+        val row = rowNumber(cursor)
+        return if (row < rows.lastIndex) at(row + 1, 0) else cursor
+    }
+
+    fun previousRow(cursor: Cursor): Cursor {
+        val row = rowNumber(cursor)
+        return if (row > 0) at(row - 1, 0) else cursor
+    }
+
+    /** Rows are counted as stored rows, so the numbers agree between the two views. */
+    fun counts(cursor: Cursor): Counts {
+        val row = rowNumber(cursor)
+        val running = rows[row].steps.take(cursor.position.step + 1).sumOf { it.count }
+        val total = rows.sumOf { it.beads }
+        val done = rows.take(row).sumOf { it.beads } + running
+        return Counts(
+            runningBeads = running,
+            rowBeads = rows[row].beads,
+            rowsDone = if (cursor.complete) view.source.size else cursor.position.row,
+            rowsTotal = view.source.size,
+            percent = if (cursor.complete) 100 else (done * 100L / total).toInt(),
+        )
+    }
 }

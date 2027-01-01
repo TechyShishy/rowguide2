@@ -12,9 +12,13 @@ fun toggleCombine(rows: List<Row>, state: ProgressState): ProgressState {
     return state.copy(combine = !state.combine, position = PatternView.convert(state.position, from, to))
 }
 
-/** The state for a position and marks given in separate-row terms. */
+/**
+ * The state for a position and marks given in separate-row terms. Row 1, step 1 means not
+ * started, so it stays the start of whichever view shows.
+ */
 fun importedState(rows: List<Row>, position: Position, marks: Marks): ProgressState {
     val combined = ProgressState(marks = marks)
+    if (position == Position(0, 0)) return combined
     return combined.copy(
         position = PatternView.convert(position, PatternView(rows, false), PatternView(rows, true)),
     )

@@ -15,4 +15,12 @@ class BuildVariantTest {
         val commits = git.inputStream.bufferedReader().readText().trim().toInt()
         assertEquals(commits, BuildConfig.VERSION_CODE)
     }
+
+    /** "2.0.1" on the tag v2.0.1; later commits add their distance and hash. */
+    @Test
+    fun theVersionNameFollowsTheTag() {
+        val git = ProcessBuilder("git", "describe", "--tags", "--match", "v[0-9]*", "--always").start()
+        val described = git.inputStream.bufferedReader().readText().trim()
+        assertEquals(described.removePrefix("v"), BuildConfig.VERSION_NAME)
+    }
 }

@@ -145,6 +145,7 @@ fun adminGet(url: String, post: String? = null): String {
     if (post != null) {
         connection.requestMethod = "POST"
         connection.doOutput = true
+        connection.setRequestProperty("Content-Type", "application/json")
         connection.outputStream.use { it.write(post.toByteArray()) }
     }
     val stream = if (connection.responseCode < 400) connection.inputStream else connection.errorStream

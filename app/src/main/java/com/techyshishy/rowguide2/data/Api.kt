@@ -1,12 +1,11 @@
 package com.techyshishy.rowguide2.data
 
-import android.content.Context
-import com.google.firebase.FirebaseApp
 import com.techyshishy.rowguide2.core.Side
 import com.techyshishy.rowguide2.core.SidePattern
 import com.techyshishy.rowguide2.model.Pattern
 import com.techyshishy.rowguide2.model.ProgressState
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.Serializable
 
 enum class ProjectSource { LOCAL, BEAD_MANAGER }
 
@@ -28,12 +27,19 @@ data class ProgressConflict(val thisDevice: ProgressState, val otherDevice: Prog
 
 interface ProjectRepository {
     fun projects(): Flow<List<ProjectSummary>>
-    suspend fun project(id: String): Project?
+
+    /** The project once its rows are available; null once it no longer exists. */
+    fun observe(id: String): Flow<Project?>
     suspend fun import(bytes: ByteArray): String
     suspend fun export(id: String): ExportedFile
+
+    /** Rename, delete and color changes are refused for Bead Manager projects. */
     suspend fun rename(id: String, name: String)
     suspend fun delete(id: String)
+
+    /** A null [color] clears the key. */
     suspend fun setColor(id: String, key: String, color: String?)
+    suspend fun clearColors(id: String)
     fun progress(id: String): Flow<ProgressState>
     suspend fun saveProgress(id: String, state: ProgressState)
     fun conflict(id: String): Flow<ProgressConflict?>
@@ -41,14 +47,21 @@ interface ProjectRepository {
 }
 
 /** Settings that apply to every project. */
+@Serializable
 data class Settings(
     val firstLastMarkers: Boolean = false,
     val zoomCurrent: Boolean = false,
     val jumpSize: Int = 3,
     val scrollOffset: Int = -1,
-)
+) {
+    companion object {
+        val JUMP_SIZES = 1..25
+        val SCROLL_OFFSETS = -4..1
+    }
+}
 
 /** Per-project preferences that stay on this device. */
+@Serializable
 data class ProjectOptions(
     val designators: Boolean = false,
     val startSide: Side = Side.L,
@@ -68,24 +81,10 @@ interface CloudAccount {
     val userId: Flow<String?>
     suspend fun signInWithGoogleIdToken(idToken: String)
     suspend fun signOut()
+
+    /**
+     * Deletes everything the account holds, Bead Manager's data included, then the sign-in.
+     * Local projects stay on the device.
+     */
     suspend fun deleteAccount(freshGoogleIdToken: String)
-}
-
-/** Everything one installed app holds: its local database and its connection to Firebase. */
-class RowguideServices(
-    context: Context,
-    firebaseApp: FirebaseApp,
-    databaseName: String,
-) {
-    val projects: ProjectRepository get() = TODO()
-    val account: CloudAccount get() = TODO()
-    val settings: SettingsRepository get() = TODO()
-
-    /** Grams on hand by Delica code; empty when signed out. */
-    val inventory: Flow<Map<String, Double>> get() = TODO()
-
-    /** Removes every local project and setting. */
-    suspend fun clearLocalData(): Unit = TODO()
-
-    fun close(): Unit = TODO()
 }

@@ -43,10 +43,13 @@ class Follower(val view: PatternView) {
         }
     }
 
+    /** From a row's first step, that step counts as one of [steps], though it always moves. */
     fun forward(cursor: Cursor, steps: Int): Cursor {
         if (cursor.complete) return cursor
         val row = rowNumber(cursor)
-        return at(row, minOf(cursor.position.step + steps, rows[row].steps.lastIndex))
+        val step = cursor.position.step
+        val target = if (step == 0) maxOf(steps - 1, 1) else step + steps
+        return at(row, minOf(target, rows[row].steps.lastIndex))
     }
 
     fun back(cursor: Cursor, steps: Int): Cursor =

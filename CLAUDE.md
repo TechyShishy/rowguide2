@@ -24,6 +24,10 @@ GitHub Actions: `ci.yml` tests and builds a debug APK on `main` and pull request
 builds the signed AAB on a `v*` tag and uploads it as the `release-aab` artifact. Both read
 repository secrets, set from the local files with `scripts/set-ci-secrets.sh`.
 
+A `v*` tag also releases the bundle to Play internal testing. It signs in to Google without a stored
+key (`scripts/setup-play-publishing.sh`), and only tag builds of this repository may do so. Each tag
+needs its own commit, since Play refuses a version code twice.
+
 ## Test
 
 Development is test-driven: a failing test is committed before the code that passes it. Run

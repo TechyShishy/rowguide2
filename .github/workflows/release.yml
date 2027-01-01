@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # The version code counts commits.
+          # The version code counts commits; the version name comes from the latest tag.
           fetch-depth: 0
 
       - name: Setup Java
@@ -21,7 +21,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
+
+      # Caches dependencies and build outputs. Only runs on main save; tag builds restore from main.
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Write google-services.json
         run: |

@@ -38,6 +38,11 @@ val commitCount: Int by lazy {
     git("rev-list", "--count", "HEAD").toInt()
 }
 
+// "2.0.1" on the tag v2.0.1; later commits add their distance and hash, as in "2.0.1-2-gabc1234".
+val tagVersion: String by lazy {
+    git("describe", "--tags", "--match", "v[0-9]*", "--always").removePrefix("v")
+}
+
 android {
     namespace = "com.techyshishy.rowguide2"
     compileSdk = 36
@@ -47,7 +52,7 @@ android {
         minSdk = 28
         targetSdk = 36
         versionCode = commitCount
-        versionName = "2.0.0"
+        versionName = tagVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

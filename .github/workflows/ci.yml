@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # The version code counts commits.
+          # The version code counts commits; the version name comes from the latest tag.
           fetch-depth: 0
 
       - name: Setup Java
@@ -23,7 +23,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
+
+      # Caches dependencies and build outputs. Only runs on main save; tag builds restore from main.
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
 
       # Pull requests from forks get no secrets; the app builds without the file.
       - name: Write google-services.json
@@ -36,6 +39,11 @@ jobs:
 
       - name: Test and build debug APK
         run: ./gradlew testDebugUnitTest assembleDebug
+
+      # Unsigned: it warms the cache that tag builds restore, and catches release-only breakage.
+      - name: Build release bundle
+        if: github.ref == 'refs/heads/main'
+        run: ./gradlew bundleRelease
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7

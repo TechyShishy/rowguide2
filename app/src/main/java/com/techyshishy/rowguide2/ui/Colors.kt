@@ -2,6 +2,7 @@ package com.techyshishy.rowguide2.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.techyshishy.rowguide2.core.ColorStat
@@ -106,12 +108,16 @@ private fun ColorTable(
                     .testTag("color:${stat.key}"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stat.key, Modifier.weight(1f))
-                Text(stat.first.text(), Modifier.weight(1f))
-                Text(stat.last.text(), Modifier.weight(1f))
-                Text("${used[stat.key] ?: 0} of ${stat.beads}", Modifier.weight(1f))
-                Row(Modifier.weight(2f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Swatch(model.catalog.argb(stat.key, colors), 24.dp)
+                Text(stat.key, Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(stat.first.text(), Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(stat.last.text(), Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text("${used[stat.key] ?: 0} of ${stat.beads}", Modifier.weight(1f), textAlign = TextAlign.Center)
+                Row(
+                    Modifier.weight(2f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.testTag("swatch:${stat.key}")) { Swatch(model.catalog.argb(stat.key, colors), 24.dp) }
                     Text(code ?: "none")
                     if (local && code != null && model.catalog[code] != null) {
                         TextButton({ detail = code }) { Text("Info") }
@@ -159,15 +165,17 @@ private fun Needs(report: NeedReport) {
     Column(Modifier.padding(vertical = 16.dp).testTag("needs")) {
         Text("Beads needed (estimate)", style = MaterialTheme.typography.titleMedium)
         Row(Modifier.fillMaxWidth()) {
-            for (heading in listOf("Code", "Need", "Have", "Short")) Text(heading, Modifier.weight(1f))
+            for (heading in listOf("Code", "Need", "Have", "Short")) {
+                Text(heading, Modifier.weight(1f), textAlign = TextAlign.Center)
+            }
         }
         HorizontalDivider()
         for (need in report.needs) {
             Row(Modifier.fillMaxWidth().testTag("need:${need.code}")) {
-                Text(need.code, Modifier.weight(1f))
-                Text(grams(need.need), Modifier.weight(1f))
-                Text(grams(need.have), Modifier.weight(1f))
-                Text(if (need.short > 0) grams(need.short) else "—", Modifier.weight(1f))
+                Text(need.code, Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(grams(need.need), Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(grams(need.have), Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(if (need.short > 0) grams(need.short) else "—", Modifier.weight(1f), textAlign = TextAlign.Center)
             }
         }
         if (report.unmatchedKeys.isNotEmpty()) {

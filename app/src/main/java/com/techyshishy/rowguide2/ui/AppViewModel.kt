@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.techyshishy.rowguide2.FirebaseSetup
 import com.techyshishy.rowguide2.core.Cursor
 import com.techyshishy.rowguide2.core.Follower
+import com.techyshishy.rowguide2.core.MARK_COLOR_NAMES
 import com.techyshishy.rowguide2.core.PatternView
 import com.techyshishy.rowguide2.core.RgpException
 import com.techyshishy.rowguide2.data.Project
@@ -59,31 +60,42 @@ class AppViewModel @Inject constructor(
 
     val settings = services.settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /** Active mark color 1..6; 0 is off. */
-    val markMode = saved.getStateFlow("markMode", 0)
+    /** The chosen mark color, numbered from 1. It is kept while marking is off. */
+    val markChoice = saved.getStateFlow("markChoice", 1)
+
+    /** Whether tapping a step or row header marks it. */
+    val marking = saved.getStateFlow("marking", false)
 
     private val progressChanges = Mutex()
 
-    fun cycleMarkMode() {
-        saved["markMode"] = (markMode.value + 1) % 7
+    fun setMarking(on: Boolean) {
+        saved["marking"] = on
+    }
+
+    fun nextMarkColor() {
+        saved["markChoice"] = markChoice.value % MARK_COLOR_NAMES.size + 1
     }
 
     fun open(screen: Screen) {
-        saved[SCREENS] = ArrayList(screens.value + screen.save())
+        show(screens.value + screen.save())
     }
 
     fun back() {
-        if (screens.value.size > 1) saved[SCREENS] = ArrayList(screens.value.dropLast(1))
+        if (screens.value.size > 1) show(screens.value.dropLast(1))
     }
 
-    private fun home() {
-        saved[SCREENS] = arrayListOf(screens.value.first())
+    /** Marking ends on leaving the followed project, so a tap never marks by surprise. */
+    private fun show(stack: List<String>) {
+        if (followed(stack) != followed(screens.value)) setMarking(false)
+        saved[SCREENS] = ArrayList(stack)
     }
+
+    private fun followed(stack: List<String>) =
+        stack.map(Screen::restore).lastOrNull { it.kind == ScreenKind.FOLLOW }?.projectId
 
     fun openProject(id: String) = run {
         services.settings.setLastOpenProject(id)
-        home()
-        open(Screen(ScreenKind.FOLLOW, id))
+        show(listOf(screens.value.first(), Screen(ScreenKind.FOLLOW, id).save()))
     }
 
     fun openLastProject() = run {

@@ -84,7 +84,10 @@ Acceptance cases, from real BeadTool charts: starting L gives `1&2 L, 3 R, 4 L, 
 
 ### Marks
 
-- Mark mode cycles off, then rose, amber, yellow, emerald, sky, violet. The active color is obvious on screen. **[keep]**
+- A button on the following screen is filled with the mark color, names it, and holds the switch for mark mode. It looks muted while mark mode is off. **[new]**
+- Tapping the button in mark mode moves to the next color: rose, amber, yellow, emerald, sky, violet, then rose again. While off, tapping the button does nothing; switching on uses the color shown. **[fix]**
+- The color is remembered across projects while the app runs, and starts at rose after a restart. **[keep]**
+- Going back to the project list or opening another project turns mark mode off. A visit to the project's details or colors screen and back keeps it on. **[new]**
 - In mark mode, tapping a step or row header toggles its mark: none to active color, same color to none, other color to recolor. It never moves the position. **[keep]**
 - Row marks and step marks are independent and persist per project. **[keep]**
 - Navigation buttons keep working in mark mode and never create marks. **[fix]**

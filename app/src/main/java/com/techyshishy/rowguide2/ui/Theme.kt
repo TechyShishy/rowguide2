@@ -21,7 +21,7 @@ private val markColors = listOf(0xFFFDA4AF, 0xFFFCD34D, 0xFFFDE047, 0xFF6EE7B7, 
 
 fun markColor(mark: Int): Color = markColors[mark - 1]
 
-fun markName(mark: Int): String = if (mark == 0) "off" else MARK_COLOR_NAMES[mark - 1]
+fun markName(mark: Int): String = MARK_COLOR_NAMES[mark - 1]
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable

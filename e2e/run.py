@@ -226,10 +226,9 @@ def main():
     tap(tag="next-row")
     tap(tag="next-row")
     tap(tag="next-step")
-    tap(tag="mark-mode")
+    tap(tag="mark-switch")
     tap(tag="step:3:2")
-    for _ in range(6):
-        tap(tag="mark-mode")
+    tap(tag="mark-switch")
     tap(tag="menu")
     tap(text="Project options")
     tap(text="Show L/R")

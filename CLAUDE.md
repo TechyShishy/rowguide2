@@ -50,6 +50,19 @@ Acceptance coverage: pure cases in `app/src/test/.../acceptance/`, screen and cl
 `app/src/androidTest/`, case 18 in `scripts/check-release.sh`. Fixtures are synthetic; never
 commit purchased patterns.
 
+## Issues
+
+Tracked in GitHub Issues, using the templates in `.github/ISSUE_TEMPLATE/`. The repository is public:
+write "user", not a name, and show only made-up patterns, never purchased ones.
+
+- One issue per distinct change; feedback with two asks becomes two issues.
+- Labels: exactly one of `bug`, `enhancement`, `chore`; one or more `area:*`; exactly one of `p1`
+  (blocks beading), `p2` (gets in the way), `p3` (nice to have). `needs-info` and `blocked` only while
+  true; `user-feedback` and `accessibility` as they apply.
+- Milestone: the user-facing release it ships in.
+- Each issue gets a red test commit, then a fix commit ending in `Refs #N`. Do not use `Fixes #N`.
+- A shipped issue stays open until the owner closes it or says to, once the user has tried the build.
+
 ## Layout
 
 - `core/` — pattern, view, following, file format, sync decision; no Android types

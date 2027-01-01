@@ -1,0 +1,5 @@
+{
+  "enabledPlugins": {
+    "gitea-tickets@techyshishy": true
+  }
+}

@@ -1,0 +1,4 @@
+# GitHub Pages publishes the policy pages only.
+exclude:
+  - SPECIFICATION.md
+  - sync.md

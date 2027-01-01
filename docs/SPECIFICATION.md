@@ -99,7 +99,7 @@ Acceptance cases, from real BeadTool charts: starting L gives `1&2 L, 3 R, 4 L, 
 - Open any project. The last open one reopens at launch. **[keep]**
 - Local projects: rename, delete (with confirmation or undo). Names: not blank, at most 255 characters, no control characters; need not be unique. **[keep, fix]**
 - Bead Manager projects: none of those; progress only.
-- Details view: rows, widest row in beads, total beads, color count, saved position, pattern picture. **[keep]**
+- Details view: rows, widest row in beads, total beads, color count, saved position, pattern pictures. **[keep]**
 - Reset position to the start, with confirmation; marks stay. **[keep]**
 
 ### Pattern picture
@@ -111,7 +111,9 @@ Drawn from the run-length encoded rows, as Bead Manager's `GenerateProjectPrevie
 - Bead cells are 3 wide by 4 tall.
 - Each key is drawn in its Delica color, or its hex value. A key with neither is left blank. (Bead Manager also leaves hex values blank.)
 - Redraw when colors change.
-- Tapping the picture on the Details page opens it over the whole screen, fitted. A labelled Close button and Back leave; a tap does not. **[new]**
+- The Details page shows two pictures, labelled "Finished" and "Progress", side by side; on a screen too narrow for both they stack. **[new]**
+- The progress picture follows the saved position, in combined and separate views. Beads before the current step keep their colors; later beads are washed out (low saturation, pulled toward light gray so white and black beads change too); the current step's beads keep their colors inside a white-and-black outline. Marks are not drawn. Once the pattern is complete it matches the finished picture. **[new]**
+- Tapping either picture on the Details page opens it over the whole screen, fitted. A labelled Close button and Back leave; a tap does not. **[new]**
 - There, pinch zooms between fit and a limit where single beads are large, with sharp bead edges; drag moves a zoomed picture without letting it leave the screen; double-tap returns to fit.
 
 ## 7. Colors and bead needs

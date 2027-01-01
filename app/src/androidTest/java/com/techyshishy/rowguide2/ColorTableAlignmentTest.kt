@@ -80,8 +80,10 @@ class ColorTableAlignmentTest {
     }
 
     private fun heading(text: String, inNeeds: Boolean = false): SemanticsNode {
-        val found = nodes(isText and hasText(text, substring = true) and !hasAnyAncestor(hasTestTag("color:A")))
-        val needs = nodes(isText and hasText(text, substring = true) and hasAnyAncestor(hasTestTag("needs")))
+        // Exact text, with or without the sort arrow: "Color" is also part of the page title.
+        val named = hasText(text) or hasText("$text ▼")
+        val found = nodes(isText and named and !hasAnyAncestor(hasTestTag("color:A")))
+        val needs = nodes(isText and named and hasAnyAncestor(hasTestTag("needs")))
         return if (inNeeds) needs.first() else found.first { node -> needs.none { it.id == node.id } }
     }
 

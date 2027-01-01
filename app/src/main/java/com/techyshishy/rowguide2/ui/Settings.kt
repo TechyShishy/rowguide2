@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.techyshishy.rowguide2.data.Settings
 
-private const val PRIVACY_URL = "https://techyshishy.github.io/rowguide-v2/privacy"
+private const val PRIVACY_URL = "https://techyshishy.github.io/rowguide2/privacy"
 
 @Composable
 fun SettingsScreen(model: AppViewModel) {

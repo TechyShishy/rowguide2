@@ -34,7 +34,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -459,7 +459,8 @@ private fun Control(
     text: String? = null,
     onClick: () -> Unit,
 ) {
-    FilledTonalButton(
+    // The solid primary fill stands out from the bar in light and dark.
+    Button(
         onClick = onClick,
         modifier = modifier.testTag(tag).semantics { contentDescription = label },
         contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp),

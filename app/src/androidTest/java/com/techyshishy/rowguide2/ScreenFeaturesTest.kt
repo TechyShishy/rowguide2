@@ -2,6 +2,7 @@ package com.techyshishy.rowguide2
 
 import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -93,6 +94,20 @@ class ScreenFeaturesTest {
         waitForTag("picture")
         val density = targetContext.resources.displayMetrics.density
         assertTrue("picture is ${size("picture")}", size("picture").height >= 300 * density)
+    }
+
+    @Test
+    fun theColorTableShowsBeadsUsedOfEachColorsTotal() {
+        launch()
+        // Strand steps E then D; marks play no part.
+        tap("next-step")
+        tap("menu")
+        tap("colors")
+        waitForTag("color:D")
+        compose.onNodeWithText("Used").assertExists()
+        compose.onNodeWithTag("color:E").assertTextContains("1 of 1")
+        compose.onNodeWithTag("color:D").assertTextContains("1 of 4")
+        compose.onNodeWithTag("color:A").assertTextContains("0 of 3")
     }
 
     @Test

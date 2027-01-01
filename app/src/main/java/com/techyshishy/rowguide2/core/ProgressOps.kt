@@ -84,3 +84,8 @@ fun usedBeads(view: PatternView, cursor: Cursor): Map<String, Int> {
 
 fun isValidName(name: String): Boolean =
     name.isNotBlank() && name.length <= 255 && name.none { it.isISOControl() }
+
+enum class BeadState { DONE, CURRENT, AHEAD }
+
+fun beadStates(rows: List<Row>, state: ProgressState): List<List<BeadState>> =
+    rows.map { row -> List(row.beads) { BeadState.AHEAD } }

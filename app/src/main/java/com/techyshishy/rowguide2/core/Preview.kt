@@ -32,3 +32,12 @@ fun renderPreview(rows: List<Row>, argbForKey: (String) -> Int?): PixelImage {
     }
     return PixelImage(width, height, pixels)
 }
+
+fun progressScale(rows: List<Row>): Int = 1
+
+fun renderProgress(
+    rows: List<Row>,
+    states: List<List<BeadState>>,
+    argbForKey: (String) -> Int?,
+    scale: Int = progressScale(rows),
+): PixelImage = renderPreview(rows, argbForKey)

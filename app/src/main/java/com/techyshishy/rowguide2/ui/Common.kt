@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -99,10 +100,12 @@ fun SwitchRow(label: String, checked: Boolean, enabled: Boolean = true, onChange
     }
 }
 
-/** The pattern drawn from its rows. */
+const val PICTURE_DESCRIPTION = "Picture of the pattern"
+
+/** The pattern drawn from its rows, one pixel block per bead. */
 @Composable
-fun PatternPicture(pattern: Pattern, catalog: Catalog, modifier: Modifier = Modifier) {
-    val bitmap = remember(pattern) {
+fun rememberPatternBitmap(pattern: Pattern, catalog: Catalog): ImageBitmap =
+    remember(pattern) {
         val image = renderPreview(pattern.rows) { catalog.argb(it, pattern.colors) }
         android.graphics.Bitmap.createBitmap(
             image.pixels,
@@ -111,9 +114,12 @@ fun PatternPicture(pattern: Pattern, catalog: Catalog, modifier: Modifier = Modi
             android.graphics.Bitmap.Config.ARGB_8888,
         ).asImageBitmap()
     }
+
+@Composable
+fun PatternPicture(picture: ImageBitmap, modifier: Modifier = Modifier) {
     Image(
-        bitmap,
-        "Picture of the pattern",
+        picture,
+        PICTURE_DESCRIPTION,
         modifier.testTag("picture"),
         contentScale = ContentScale.Fit,
         filterQuality = FilterQuality.None,

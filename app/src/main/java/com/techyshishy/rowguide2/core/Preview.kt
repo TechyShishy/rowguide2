@@ -2,7 +2,7 @@ package com.techyshishy.rowguide2.core
 
 import com.techyshishy.rowguide2.model.Row
 
-private const val BEAD_WIDTH = 3
+const val BEAD_WIDTH = 3
 private const val BEAD_HEIGHT = 4
 
 /** ARGB pixels, row by row; 0 is blank. */

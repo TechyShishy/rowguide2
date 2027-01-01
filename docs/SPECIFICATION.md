@@ -111,6 +111,8 @@ Drawn from the run-length encoded rows, as Bead Manager's `GenerateProjectPrevie
 - Bead cells are 3 wide by 4 tall.
 - Each key is drawn in its Delica color, or its hex value. A key with neither is left blank. (Bead Manager also leaves hex values blank.)
 - Redraw when colors change.
+- Tapping the picture on the Details page opens it over the whole screen, fitted. A labelled Close button and Back leave; a tap does not. **[new]**
+- There, pinch zooms between fit and a limit where single beads are large, with sharp bead edges; drag moves a zoomed picture without letting it leave the screen; double-tap returns to fit.
 
 ## 7. Colors and bead needs
 

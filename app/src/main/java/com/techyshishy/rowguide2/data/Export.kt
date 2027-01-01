@@ -17,11 +17,14 @@ suspend fun exportToDownloads(context: Context, file: ExportedFile): Unit = with
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, file.name)
             put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
+            // Hidden from others until the whole file is written.
+            put(MediaStore.Downloads.IS_PENDING, 1)
         }
         val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
             ?: throw IOException("Could not create a file in Downloads.")
         try {
             checkNotNull(resolver.openOutputStream(uri)).use { it.write(file.bytes) }
+            resolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
         } catch (e: IOException) {
             resolver.delete(uri, null, null)
             throw e

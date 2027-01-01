@@ -22,7 +22,8 @@ import xml.etree.ElementTree as ET
 
 SERIAL = os.environ.get("ANDROID_SERIAL", "emulator-5580")
 ADB = os.path.join(os.environ.get("ANDROID_HOME", os.path.expanduser("~/Android/Sdk")), "platform-tools/adb")
-PACKAGE = "com.techyshishy.rowguide2"
+PACKAGE = "com.techyshishy.rowguide2.debug"
+ACTIVITY = f"{PACKAGE}/com.techyshishy.rowguide2.MainActivity"
 PROJECT = "demo-rowguide"
 FIRESTORE = f"http://127.0.0.1:8080/v1/projects/{PROJECT}/databases/(default)/documents"
 AUTH = "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1"
@@ -92,7 +93,7 @@ def check(case, condition, evidence):
 
 
 def launch():
-    shell(f"am start -W -n {PACKAGE}/.MainActivity")
+    shell(f"am start -W -n {ACTIVITY}")
     time.sleep(2)
 
 

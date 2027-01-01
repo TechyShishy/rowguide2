@@ -53,6 +53,8 @@ android {
 
     buildTypes {
         debug {
+            // Installs beside the release app, whose data it must not share or replace.
+            applicationIdSuffix = ".debug"
             buildConfigField("boolean", "FIREBASE_EMULATOR", firebaseEmulator.toString())
         }
         release {

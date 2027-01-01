@@ -55,6 +55,8 @@ commit purchased patterns.
 - **Row 1, step 1 in a file means not started**, so it opens at the start of whichever view shows.
 - **`RowguideServices` is built by constructor** so tests can run two installations in one process;
   Hilt only provides the app's instance.
+- **Debug builds are `com.techyshishy.rowguide2.debug`**, so they install beside the release app.
+  `google-services.json` needs a client for both ids, or the build fails.
 - **`firebase/rules/`** is a copy of Bead Manager's rules for the emulators. Deploy nothing
   Firebase from here.
 - **Release resource shrinking** must keep the sign-in strings looked up by name (`res/raw/keep.xml`).

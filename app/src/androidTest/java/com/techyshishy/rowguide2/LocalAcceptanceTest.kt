@@ -98,6 +98,8 @@ class LocalAcceptanceTest {
     fun case04_importingTwiceGivesTwoProjects() {
         launch()
         importThroughUi(Fixtures.unversionedRgp)
+        // The back button of the loading placeholder is replaced once the project is read.
+        waitForTag("next-step")
         tap("back")
         importThroughUi(Fixtures.unversionedRgp)
         compose.waitUntil(10_000) { projects().size == 2 }

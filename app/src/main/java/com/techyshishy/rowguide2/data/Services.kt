@@ -2,6 +2,8 @@ package com.techyshishy.rowguide2.data
 
 import android.content.Context
 import com.google.firebase.FirebaseApp
+import com.techyshishy.rowguide2.core.Side
+import com.techyshishy.rowguide2.core.SidePattern
 import com.techyshishy.rowguide2.model.Pattern
 import com.techyshishy.rowguide2.model.ProgressState
 import kotlinx.coroutines.flow.Flow
@@ -38,6 +40,30 @@ interface ProjectRepository {
     suspend fun resolveConflict(id: String, keepThisDevice: Boolean)
 }
 
+/** Settings that apply to every project. */
+data class Settings(
+    val firstLastMarkers: Boolean = false,
+    val zoomCurrent: Boolean = false,
+    val jumpSize: Int = 3,
+    val scrollOffset: Int = -1,
+)
+
+/** Per-project preferences that stay on this device. */
+data class ProjectOptions(
+    val designators: Boolean = false,
+    val startSide: Side = Side.L,
+    val sidePattern: SidePattern = SidePattern.ALTERNATING,
+)
+
+interface SettingsRepository {
+    val settings: Flow<Settings>
+    suspend fun update(change: (Settings) -> Settings)
+    fun options(projectId: String): Flow<ProjectOptions>
+    suspend fun saveOptions(projectId: String, options: ProjectOptions)
+    fun lastOpenProject(): Flow<String?>
+    suspend fun setLastOpenProject(projectId: String?)
+}
+
 interface CloudAccount {
     val userId: Flow<String?>
     suspend fun signInWithGoogleIdToken(idToken: String)
@@ -53,6 +79,7 @@ class RowguideServices(
 ) {
     val projects: ProjectRepository get() = TODO()
     val account: CloudAccount get() = TODO()
+    val settings: SettingsRepository get() = TODO()
 
     /** Grams on hand by Delica code; empty when signed out. */
     val inventory: Flow<Map<String, Double>> get() = TODO()

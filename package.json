@@ -1,0 +1,10 @@
+{
+  "name": "rowguide-tooling",
+  "private": true,
+  "scripts": {
+    "emulators": "firebase emulators:start --project demo-rowguide"
+  },
+  "devDependencies": {
+    "firebase-tools": "16.0.1"
+  }
+}

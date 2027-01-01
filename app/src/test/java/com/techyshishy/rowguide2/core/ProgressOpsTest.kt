@@ -87,6 +87,32 @@ class ProgressOpsTest {
     }
 
     @Test
+    fun beadsUsedRunThroughTheCurrentStep() {
+        // Strand: E D F C G B H A, then 2A 2B, then C 3D.
+        assertEquals(mapOf("E" to 1), usedBeads(combined, Cursor(Position(0, 0))))
+        assertEquals(
+            mapOf("A" to 3, "B" to 1, "C" to 1, "D" to 1, "E" to 1, "F" to 1, "G" to 1, "H" to 1),
+            usedBeads(combined, Cursor(Position(2, 0))),
+        )
+    }
+
+    @Test
+    fun beadsUsedFollowTheSeparateRows() {
+        assertEquals(
+            mapOf("A" to 1, "B" to 1, "C" to 1, "D" to 1, "E" to 1, "F" to 1),
+            usedBeads(PatternView(rows, combine = false), Cursor(Position(1, 1))),
+        )
+    }
+
+    @Test
+    fun aCompletePatternHasUsedEveryBead() {
+        assertEquals(
+            colorStats(combined).associate { it.key to it.beads },
+            usedBeads(combined, Cursor(Position(3, 1), complete = true)),
+        )
+    }
+
+    @Test
     fun projectNames() {
         assertTrue(isValidName("Rose / 2?"))
         assertTrue(isValidName("x".repeat(255)))

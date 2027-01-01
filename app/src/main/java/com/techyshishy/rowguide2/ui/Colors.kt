@@ -29,17 +29,19 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.techyshishy.rowguide2.core.ColorStat
+import com.techyshishy.rowguide2.core.Cursor
 import com.techyshishy.rowguide2.core.NeedReport
 import com.techyshishy.rowguide2.core.PatternView
 import com.techyshishy.rowguide2.core.StepRef
 import com.techyshishy.rowguide2.core.beadNeeds
 import com.techyshishy.rowguide2.core.colorFor
 import com.techyshishy.rowguide2.core.colorStats
+import com.techyshishy.rowguide2.core.usedBeads
 import com.techyshishy.rowguide2.data.Project
 import com.techyshishy.rowguide2.data.ProjectSource
 import java.util.Locale
 
-private enum class ColorSort(val label: String) { KEY("Color"), FIRST("First"), LAST("Last"), BEADS("Beads"), CODE("Code") }
+private enum class ColorSort(val label: String) { KEY("Color"), FIRST("First"), LAST("Last"), BEADS("Used"), CODE("Code") }
 
 private fun StepRef.text() = "${row + 1}:${step + 1}"
 
@@ -58,17 +60,25 @@ fun ColorsScreen(model: AppViewModel, projectId: String) {
         }
         val shown = project ?: return@Column
         val progress = state ?: return@Column
+        val view = PatternView(shown.pattern.rows, progress.combine)
         ColorTable(
             model,
             shown,
-            PatternView(shown.pattern.rows, progress.combine),
+            view,
+            usedBeads(view, Cursor(view.clamp(progress.position), progress.complete)),
             if (user == null) null else beadNeeds(shown.pattern, inventory),
         )
     }
 }
 
 @Composable
-private fun ColorTable(model: AppViewModel, project: Project, view: PatternView, report: NeedReport?) {
+private fun ColorTable(
+    model: AppViewModel,
+    project: Project,
+    view: PatternView,
+    used: Map<String, Int>,
+    report: NeedReport?,
+) {
     val colors = project.pattern.colors
     val local = project.source == ProjectSource.LOCAL
     var sort by rememberSaveable { mutableStateOf(ColorSort.KEY) }
@@ -99,7 +109,7 @@ private fun ColorTable(model: AppViewModel, project: Project, view: PatternView,
                 Text(stat.key, Modifier.weight(1f))
                 Text(stat.first.text(), Modifier.weight(1f))
                 Text(stat.last.text(), Modifier.weight(1f))
-                Text("${stat.beads}", Modifier.weight(1f))
+                Text("${used[stat.key] ?: 0} of ${stat.beads}", Modifier.weight(1f))
                 Row(Modifier.weight(2f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Swatch(model.catalog.argb(stat.key, colors), 24.dp)
                     Text(code ?: "none")

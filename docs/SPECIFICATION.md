@@ -7,7 +7,7 @@ The requirement the app was built to. **[keep]** behaves as the earlier Angular 
 - A project has a name, ordered rows, a color mapping, one current position, marks, and a source (Bead Manager or local). **[keep, source new]**
 - A row is an ordered list of steps in working order. A step is a run: a positive bead count and a color key. **[keep]**
 - Color keys are case-sensitive strings, normally letters (`A`, `AB`); PXLPXL files may use raw `#rrggbbaa`, including `#00000000` for an empty cell. **[keep]**
-- The color mapping assigns each key a Delica code (`DB0001`: `DB` plus four digits) or a hex color. **[keep]**
+- The color mapping assigns each key a Delica code (`DB0001`: `DB` plus four digits, some with a finish letter such as `DB1844F`) or a hex color. **[keep]**
 - A project needs at least one row containing at least one step. **[keep]**
 - Peyote widths alternate, so neighboring rows may differ in bead count. **[keep]**
 - Position and marks identify the same beads regardless of display options such as combined rows. **[fix]**

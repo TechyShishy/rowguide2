@@ -41,7 +41,8 @@ class RgpException(message: String) : Exception(message)
 object Rgp {
     private const val VERSION = 2
     private const val MAX_BYTES = 32 * 1024 * 1024
-    private val DELICA = Regex("DB\\d{4}")
+    // Some Miyuki codes carry a finish suffix, such as DB1844F or DB0022L.
+    private val DELICA = Regex("DB\\d{4}[A-Z]?")
     private val HEX = Regex("#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})")
     private val RESERVED = Regex("""[/\\:*?"<>|]""")
 
@@ -146,6 +147,9 @@ object Rgp {
     private fun parse(text: String): JsonObject = try {
         Json.parseToJsonElement(text) as? JsonObject
     } catch (e: SerializationException) {
+        null
+    } catch (e: StackOverflowError) {
+        // The parser recurses once per level of nesting.
         null
     } ?: refuse("This file does not contain a pattern.")
 

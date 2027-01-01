@@ -132,6 +132,7 @@ def main():
     combined = steps(0)
     e.check(1, combined == [f"(1){k}" for k in "EDFCGBHA"], f"rows 1 & 2 show as {''.join(s[-1] for s in combined)}")
     options("Combine rows 1 & 2")
+    # Row 1 is current and open; open row 2 beside it.
     e.tap(tag="row:1")
     first, second = steps(0), steps(1)
     e.check(1, [s[-1] for s in first] == list("ABCD") and [s[-1] for s in second] == list("EFGH"),

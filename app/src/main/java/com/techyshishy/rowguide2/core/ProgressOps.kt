@@ -5,8 +5,12 @@ import com.techyshishy.rowguide2.model.Position
 import com.techyshishy.rowguide2.model.ProgressState
 import com.techyshishy.rowguide2.model.Row
 
-/** The state after switching rows 1 and 2 between combined and separate, on the same bead. */
+/**
+ * The state after switching rows 1 and 2 between combined and separate, on the same bead. A
+ * pattern not yet started stays at the start.
+ */
 fun toggleCombine(rows: List<Row>, state: ProgressState): ProgressState {
+    if (state.position == Position(0, 0) && !state.complete) return state.copy(combine = !state.combine)
     val from = PatternView(rows, state.combine)
     val to = PatternView(rows, !state.combine)
     return state.copy(combine = !state.combine, position = PatternView.convert(state.position, from, to))

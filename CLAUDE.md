@@ -15,7 +15,10 @@ JDK 21, Android SDK (`sdk.dir` in `local.properties`), platform 36.
 
 Without `app/google-services.json` the app builds and works signed out. The upload key comes from
 `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) or the matching
-`ANDROID_KEYSTORE_*` variables. Neither file is committed. Pass `-PversionCode=N` for each upload.
+`ANDROID_KEYSTORE_*` variables. Neither file is committed.
+
+The version code is the git commit count, so commit before building a bundle to upload: two builds of
+the same commit share a code. Rewriting history can lower it below one Play has already seen.
 
 ## Test
 

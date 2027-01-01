@@ -26,6 +26,18 @@ val keystoreProperties = Properties().apply {
 fun signingValue(property: String, env: String): String? =
     keystoreProperties.getProperty(property) ?: providers.environmentVariable(env).orNull
 
+// Play refuses a version code it has seen. The commit count rises with every commit on main.
+fun git(vararg arguments: String): String = providers.exec {
+    commandLine("git", *arguments)
+}.standardOutput.asText.get().trim()
+
+val commitCount: Int by lazy {
+    check(git("rev-parse", "--is-shallow-repository") == "false") {
+        "The version code counts commits; fetch the full history (git fetch --unshallow)."
+    }
+    git("rev-list", "--count", "HEAD").toInt()
+}
+
 android {
     namespace = "com.techyshishy.rowguide2"
     compileSdk = 36
@@ -34,7 +46,7 @@ android {
         applicationId = "com.techyshishy.rowguide2"
         minSdk = 28
         targetSdk = 36
-        versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
+        versionCode = commitCount
         versionName = "2.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

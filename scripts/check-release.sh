@@ -12,6 +12,14 @@ aab=app/build/outputs/bundle/release/app-release.aab
 jarsigner -verify "$aab" | grep -q '^jar verified' || fail "the bundle is not signed"
 keytool -printcert -jarfile "$aab" | grep -E 'Owner:|SHA256:'
 
+# Sign-in looks its client id up by name, which resource shrinking cannot see.
+if [[ -f app/google-services.json ]]; then
+    unzip -p "$aab" base/resources.pb | grep -aq default_web_client_id ||
+        fail "the bundle has no Google sign-in client id"
+else
+    echo "NOT READY TO SUBMIT: no app/google-services.json, so this bundle cannot sign in." >&2
+fi
+
 listing=store-listing
 for file in title.txt:30 short-description.txt:80 full-description.txt:4000; do
     path=$listing/${file%:*}

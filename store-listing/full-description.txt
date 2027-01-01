@@ -1,0 +1,23 @@
+Rowguide shows a bead pattern one row at a time and keeps your place, so you can bead without counting lines on paper.
+
+FOLLOW YOUR PATTERN
+• Each row is a line of colored steps, with a swatch of the real bead color
+• Move a step, several steps or a whole row at a time, or tap any step to jump there
+• Running bead count for the current row, and progress through the whole piece
+• Rows 1 and 2 of peyote combined into the single strand you actually string
+• Optional left/right markers showing which way to hold each row
+• Six mark colors for rows and steps
+• The screen stays awake while you work
+
+YOUR PATTERNS
+• Open .rgp pattern files and export them again with your place and marks
+• Pick Delica beads for each color from the built-in catalog
+• See a picture of the finished pattern
+• Works completely offline; no account needed
+
+WITH BEAD MANAGER
+Sign in with the same Google account to follow your Bead Manager projects on any device, with your place and marks synced, and to see how many grams of each bead you need against what you have.
+
+Rowguide does not import PDF or text patterns itself; Bead Manager imports PDF patterns.
+
+Miyuki and Delica are trademarks of Miyuki Co., Ltd. Rowguide is not affiliated with or endorsed by Miyuki.

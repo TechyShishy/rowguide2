@@ -71,6 +71,17 @@ class RgpTest {
     }
 
     @Test
+    fun delicaCodesWithAFinishSuffixAreCodes() {
+        val colors = decode(""","colorMapping":{"A":"DB1844F","#00000000":"DB0022L"}""").pattern.colors
+        assertEquals("DB1844F", colors["A"])
+    }
+
+    @Test
+    fun absurdlyNestedJsonIsRefusedRatherThanCrashing() {
+        assertThrows(RgpException::class.java) { Rgp.decode(gzip("[".repeat(2_000_000))) }
+    }
+
+    @Test
     fun gzippedNonJsonIsRefused() {
         assertThrows(RgpException::class.java) { Rgp.decode(gzip("not json")) }
         assertThrows(RgpException::class.java) { Rgp.decode(gzip("[1]")) }

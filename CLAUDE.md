@@ -20,6 +20,10 @@ Without `app/google-services.json` the app builds and works signed out. The uplo
 The version code is the git commit count, so commit before building a bundle to upload: two builds of
 the same commit share a code. Rewriting history can lower it below one Play has already seen.
 
+GitHub Actions: `ci.yml` tests and builds a debug APK on `main` and pull requests; `release.yml`
+builds the signed AAB on a `v*` tag and uploads it as the `release-aab` artifact. Both read
+repository secrets, set from the local files with `scripts/set-ci-secrets.sh`.
+
 ## Test
 
 Development is test-driven: a failing test is committed before the code that passes it. Run

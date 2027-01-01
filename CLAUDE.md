@@ -38,11 +38,15 @@ Development is test-driven: a failing test is committed before the code that pas
 3. Boot the dedicated tablet AVD; leave other AVDs alone:
    `~/Android/Sdk/emulator/emulator -avd rowguide_tablet -port 5580 -no-window -no-audio -no-snapshot -gpu swiftshader_indirect`
 4. `scripts/instrumented.sh` — instrumented tests
-5. `./gradlew installDebug -PfirebaseEmulator=true && e2e/run.py <screenshot dir>` — the installed
+5. `ANDROID_SERIAL=emulator-5580 ./gradlew installDebug -PfirebaseEmulator=true && e2e/run.py <screenshot dir>` — the installed
    app end to end: system file picker, force-stop, airplane mode, conflict prompt, account deletion;
    then `e2e/screens.py <screenshot dir>` for the following-screen cases
 
 The AVD is `pixel_tablet` on `system-images;android-35;google_apis_playstore_tablet;x86_64`.
+Gradle refuses connected tests, and installs of emulator builds, unless `ANDROID_SERIAL` names an
+emulator, and the e2e scripts do the same: a physical device may be attached over wireless adb.
+`scripts/test-device-guard.sh` checks this. Any other `adb` command needs `-s emulator-5580`.
+
 Tests never touch the live Firebase project. Gradle may report "Process crashed" for a failing
 instrumented run; the real result is in logcat under `TestRunner`.
 

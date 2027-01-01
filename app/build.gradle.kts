@@ -43,6 +43,19 @@ val tagVersion: String by lazy {
     git("describe", "--tags", "--match", "v[0-9]*", "--always").removePrefix("v")
 }
 
+// A physical device may be attached over wireless adb. Connected tests uninstall the app and wipe its
+// data, and an emulator build cannot sign in, so neither may reach anything but an emulator.
+val androidSerial: String = providers.environmentVariable("ANDROID_SERIAL").orNull.orEmpty()
+gradle.taskGraph.whenReady {
+    val reachesDevice = allTasks.any {
+        (it.name.startsWith("connected") && it.name.endsWith("AndroidTest")) ||
+            (firebaseEmulator && it.name.startsWith("install"))
+    }
+    require(!reachesDevice || Regex("emulator-\\d+").matches(androidSerial)) {
+        "Set ANDROID_SERIAL to an emulator (for example emulator-5580): test builds and runs must not reach a physical device."
+    }
+}
+
 android {
     namespace = "com.techyshishy.rowguide2"
     compileSdk = 36

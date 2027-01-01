@@ -46,6 +46,8 @@ The user-facing release a change ships in. Its description holds the work order.
 - Behavior changes update `docs/SPECIFICATION.md` in the same ticket.
 - Never point a test at the live Firebase project. Do not tag: a `v*` tag releases to testers, and only the
   owner asks for that.
+- Export `ANDROID_SERIAL=emulator-5580` in every call that installs, tests or uses adb: a physical device may be
+  attached, and a command that names no device reaches it too.
 - Disk is tight: remove a session worktree's `app/build` once its ticket has landed.
 - The version name and code come from git, so a few build tests compare them with `git describe` and the commit
   count.

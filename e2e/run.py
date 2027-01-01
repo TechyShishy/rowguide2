@@ -21,6 +21,9 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 SERIAL = os.environ.get("ANDROID_SERIAL", "emulator-5580")
+# These scripts clear app data, so they never run against a physical device.
+if not re.fullmatch(r"emulator-\d+", SERIAL):
+    sys.exit(f"ANDROID_SERIAL is {SERIAL!r}: the end-to-end scripts only run against an emulator.")
 ADB = os.path.join(os.environ.get("ANDROID_HOME", os.path.expanduser("~/Android/Sdk")), "platform-tools/adb")
 PACKAGE = "com.techyshishy.rowguide2.debug"
 ACTIVITY = f"{PACKAGE}/com.techyshishy.rowguide2.MainActivity"

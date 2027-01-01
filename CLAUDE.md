@@ -28,7 +28,8 @@ Development is test-driven: a failing test is committed before the code that pas
    `~/Android/Sdk/emulator/emulator -avd rowguide_tablet -port 5580 -no-window -no-audio -no-snapshot -gpu swiftshader_indirect`
 4. `scripts/instrumented.sh` — instrumented tests
 5. `./gradlew installDebug -PfirebaseEmulator=true && e2e/run.py <screenshot dir>` — the installed
-   app end to end: system file picker, force-stop, airplane mode, conflict prompt, account deletion
+   app end to end: system file picker, force-stop, airplane mode, conflict prompt, account deletion;
+   then `e2e/screens.py <screenshot dir>` for the following-screen cases
 
 The AVD is `pixel_tablet` on `system-images;android-35;google_apis_playstore_tablet;x86_64`.
 Tests never touch the live Firebase project. Gradle may report "Process crashed" for a failing

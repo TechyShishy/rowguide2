@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.Rowguide" parent="android:Theme.Material.NoActionBar" />
+</resources>

@@ -1,0 +1,24 @@
+# Build output
+/build/
+/app/build/
+.gradle/
+.kotlin/
+*.iml
+.idea/
+captures/
+
+# Firebase tooling
+node_modules/
+*-debug.log
+.firebase/
+
+# Secrets and machine-local files
+google-services.json
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+.env*
+.claude/settings.local.json

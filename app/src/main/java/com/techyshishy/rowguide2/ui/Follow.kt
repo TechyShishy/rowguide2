@@ -347,11 +347,12 @@ private fun Steps(
             if (current) LaunchedEffect(currentStep) { requester.bringIntoView() }
 
             val scheme = MaterialTheme.colorScheme
+            val pill = stepPillColor
             val fill = when {
                 mark != 0 -> markColor(mark)
                 current -> scheme.primary
                 completed -> scheme.surfaceVariant
-                else -> scheme.surface
+                else -> pill
             }
             val ink = when {
                 mark != 0 -> Color.Black

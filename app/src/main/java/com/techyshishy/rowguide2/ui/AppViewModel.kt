@@ -10,6 +10,7 @@ import com.techyshishy.rowguide2.core.Cursor
 import com.techyshishy.rowguide2.core.Follower
 import com.techyshishy.rowguide2.core.MARK_COLOR_NAMES
 import com.techyshishy.rowguide2.core.PatternView
+import com.techyshishy.rowguide2.core.RowMemory
 import com.techyshishy.rowguide2.core.RgpException
 import com.techyshishy.rowguide2.data.Project
 import com.techyshishy.rowguide2.data.RowguideServices
@@ -68,6 +69,9 @@ class AppViewModel @Inject constructor(
 
     private val progressChanges = Mutex()
 
+    /** Not saved: it lasts only while the beader stays in the project. */
+    private var rowMemory = RowMemory()
+
     fun setMarking(on: Boolean) {
         saved["marking"] = on
     }
@@ -86,7 +90,10 @@ class AppViewModel @Inject constructor(
 
     /** Marking ends on leaving the followed project, so a tap never marks by surprise. */
     private fun show(stack: List<String>) {
-        if (followed(stack) != followed(screens.value)) setMarking(false)
+        if (followed(stack) != followed(screens.value)) {
+            setMarking(false)
+            rowMemory = RowMemory()
+        }
         saved[SCREENS] = ArrayList(stack)
     }
 
@@ -140,7 +147,29 @@ class AppViewModel @Inject constructor(
         progressChanges.withLock {
             val before = services.projects.progress(id).first()
             val after = transform(before)
+            // Any move forgets where next row came from; marking is not a move.
+            if (after.position != before.position || after.complete != before.complete || after.combine != before.combine) {
+                rowMemory = RowMemory()
+            }
             if (after != before) services.projects.saveProgress(id, after)
+        }
+    }
+
+    fun nextRow(project: Project) = moveRow(project, RowMemory::next)
+
+    /** Goes back to where next row left from, if nothing has moved since. */
+    fun previousRow(project: Project) = moveRow(project, RowMemory::previous)
+
+    private fun moveRow(project: Project, move: RowMemory.(Follower, Cursor) -> Pair<Cursor, RowMemory>) = run {
+        progressChanges.withLock {
+            val state = services.projects.progress(project.id).first()
+            val view = PatternView(project.pattern.rows, state.combine)
+            val here = Cursor(view.clamp(state.position), state.complete)
+            val (there, kept) = rowMemory.move(Follower(view), here)
+            rowMemory = kept
+            if (there != here) {
+                services.projects.saveProgress(project.id, state.copy(position = there.position, complete = there.complete))
+            }
         }
     }
 

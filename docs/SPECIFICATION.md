@@ -68,6 +68,7 @@ Acceptance cases, from real BeadTool charts: starting L gives `1&2 L, 3 R, 4 L, 
 - Tap any step to move there. Tapping a row header opens or closes it without moving. **[keep]**
 - Controls: previous/next step, back/forward N steps (stopping at the row ends), previous/next row (landing on the first step). N is 1 to 25, default 3. **[keep]**
 - Forward from a row's first step counts that step as one of the N: with N = 3 the steps visited are 1, 3, 6, 9, and back retraces them. It always moves at least one step. **[new]**
+- Previous row after next row returns to the step next row left from, through as many presses as there were next rows. Anything else that moves the position forgets this, as does a move from another device or switching rows 1 and 2 between combined and separate; marking does not. It is kept only while the project stays open. **[new]**
 - Stepping past either end of a row moves to the adjacent row (backwards lands on its last step). **[keep]**
 - Past the last step, show "complete" and stay put. Before the first step, nothing changes. Today both can lose the highlight or jump. **[new, fix]**
 - Only one step is ever highlighted. **[fix]**

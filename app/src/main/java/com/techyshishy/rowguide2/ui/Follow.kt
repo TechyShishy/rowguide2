@@ -420,7 +420,7 @@ private fun ControlBar(model: AppViewModel, project: Project, jump: Int, running
         ) {
             val button = Modifier.weight(1f).heightIn(min = 64.dp)
             Control("prev-row", "Previous row", Icons.Filled.KeyboardArrowUp, button) {
-                model.move(project) { previousRow(it) }
+                model.previousRow(project)
             }
             Control("back-n", "Back $jump steps", Icons.Filled.FastRewind, button, "$jump") {
                 model.move(project) { back(it, jump) }
@@ -444,7 +444,7 @@ private fun ControlBar(model: AppViewModel, project: Project, jump: Int, running
                 model.move(project) { forward(it, jump) }
             }
             Control("next-row", "Next row", Icons.Filled.KeyboardArrowDown, button) {
-                model.move(project) { nextRow(it) }
+                model.nextRow(project)
             }
         }
     }
